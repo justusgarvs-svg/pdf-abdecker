@@ -11,6 +11,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="PDF-Abdecker">
 <meta name="theme-color" content="#2a2822">
+<script>/* Als App vom Home-Bildschirm gestartet? (iPad: navigator.standalone) */
+try{if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)document.documentElement.classList.add('app')}catch(e){}</script>
 <style>
 /* VOICE: ruhig, hochwertig, handwerklich – wie ein Architekturbüro
    IDEA: Atelier-Arbeitstisch; Gestaltung nach Vorlage (Oliv, Sand, Espresso, feine Serifen-Versalien)
@@ -34,8 +36,8 @@ body{margin:0;position:fixed;inset:0;background:var(--sand);color:var(--ink);fon
 /* Als App vom Home-Bildschirm: Abstand unter der Statusleiste, Fläche bis zum unteren Rand */
 @media (display-mode:standalone){
  .bar{padding-top:calc(14px + max(env(safe-area-inset-top),22px))}
- .tools,#stage{padding-bottom:env(safe-area-inset-bottom)}
 }
+html.app .bar{padding-top:calc(14px + max(env(safe-area-inset-top),22px))}
 button,input,select{font:inherit;color:inherit}
 b,strong{font-weight:500}
 /* Kopfleiste */
@@ -199,6 +201,7 @@ input[type=color]{width:44px;height:38px;padding:3px;border:1px solid var(--line
   </div>
   <button class="btn primary" id="save" disabled>PDF speichern</button>
   <p class="note">Gespeichert wird eine neue Datei „…_bearbeitet.pdf“; das Original bleibt unverändert.</p>
+  <p class="note" id="ver">Version 1.4 · 28.11.2026</p>
  </aside>
 </main>
 <div id="toast" role="status"></div>

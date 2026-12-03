@@ -60,7 +60,19 @@ button:focus-visible,input:focus-visible,select:focus-visible,label.btn:focus-wi
 #zval{min-width:44px;text-align:right;font-variant-numeric:tabular-nums;font-size:13px;color:var(--creamMute)}
 .sp{flex:1}
 .docname{min-width:60px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:400 italic 19px/1.2 var(--serif);letter-spacing:.03em;color:var(--cream)}
-main{flex:1;display:grid;grid-template-columns:92px minmax(0,1fr) 330px;min-height:0}
+main{flex:1;display:grid;grid-template-columns:92px 128px minmax(0,1fr) 330px;min-height:0}
+/* Seitenübersicht (Miniaturen) */
+#thumbs{background:var(--esp2);overflow-y:auto;overflow-x:hidden;padding:14px 12px 30px;display:flex;flex-direction:column;gap:14px;border-right:1px solid rgba(236,230,218,.1);-webkit-overflow-scrolling:touch}
+#thumbs:empty{display:block}
+#thumbs .th{display:grid;gap:6px;justify-items:center;padding:0;border:0;background:none;cursor:pointer;color:var(--creamMute);font:400 11px/1 var(--sans);letter-spacing:.14em}
+#thumbs .th canvas{display:block;width:100%;height:auto;background:#fff;outline:1px solid rgba(0,0,0,.25);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#thumbs .th .ph{width:100%;background:rgba(236,230,218,.08)}
+#thumbs .th.on{color:var(--cream)}
+#thumbs .th.on canvas,#thumbs .th.on .ph{outline:2px solid var(--cream);outline-offset:3px}
+#thumbs .th:hover canvas{outline-color:var(--creamMute)}
+#thumbs{scroll-padding:16px}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 /* Werkzeuge: Olivband */
 .tools{display:flex;flex-direction:column;gap:0;padding:8px 0;background:var(--oli);color:var(--cream);overflow-y:auto}
 .tools button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:13px 4px;border:0;border-bottom:1px solid rgba(236,230,218,.12);background:none;cursor:pointer;
@@ -126,6 +138,8 @@ input[type=color]{width:44px;height:38px;padding:3px;border:1px solid var(--line
  body{overflow:auto;-webkit-overflow-scrolling:touch}
  main{grid-template-columns:1fr;grid-auto-rows:auto;flex:none}
  .tools{flex-direction:row;overflow-x:auto;padding:0}
+ #thumbs{flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:10px 12px;border-right:0}
+ #thumbs .th{flex:none;width:64px}
  .tools button{flex:none;width:76px;border-bottom:0;border-right:1px solid rgba(236,230,218,.12)}
  .tools button[aria-pressed=true]{box-shadow:inset 0 -2px 0 var(--cream)}
  #stage{min-height:62vh}
@@ -163,6 +177,7 @@ input[type=color]{width:44px;height:38px;padding:3px;border:1px solid var(--line
   <button data-tool="free" title="Freiform – mit gedrückter Maustaste umfahren (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 15c1-6 5-10 9-8s2 6 5 6 2 5-3 6-10 1-11-4z"/></svg>Freiform<kbd>F</kbd></button>
   <button data-tool="pip" title="Pipette – Farbe aus der Seite aufnehmen (I)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14 4l6 6M17 7l-9.5 9.5L5 19l-1 1M7.5 16.5L5 14l9.5-9.5"/></svg>Pipette<kbd>I</kbd></button>
  </nav>
+ <nav id="thumbs" aria-label="Seitenübersicht"></nav>
  <section id="stage">
   <div id="empty">
    <h1>PDF abdecken</h1>
@@ -205,7 +220,7 @@ input[type=color]{width:44px;height:38px;padding:3px;border:1px solid var(--line
   </div>
   <button class="btn primary" id="save" disabled>PDF speichern</button>
   <p class="note">Gespeichert wird eine neue Datei „…_bearbeitet.pdf“; das Original bleibt unverändert.</p>
-  <p class="note" id="ver">Version 1.8 · 03.12.2026</p>
+  <p class="note" id="ver">Version 1.9 · 03.12.2026</p>
  </aside>
 </main>
 <div id="toast" role="status"></div>
@@ -449,6 +464,7 @@ async function openFile(f){
   $('#nsF').value=1;$('#nsT').value=doc.numPages;$('#nsF').max=$('#nsT').max=doc.numPages;
   $('#empty').style.display='none';$('#wrap').style.display='block';$('#save').disabled=false;$('#saveTop').disabled=false;
   document.title=f.name+' – PDF-Abdecker';
+  buildThumbs();
   await render();
   if($('#auto').checked)setColor(ringColor(pc,{x:0,y:0,w:1,h:1}));
   refresh();toast(f.name+' geöffnet – '+S.n+' Seite'+(S.n>1?'n':''));
@@ -503,11 +519,34 @@ function drawOverlay(){
   D.pts.forEach((p,i)=>i?octx.lineTo(p[0],p[1]):octx.moveTo(p[0],p[1]));octx.closePath();octx.fill();octx.stroke()}
 }
 function updateNav(){
+ markThumb();
  $('#pnum').value=S.cur;$('#pnum').max=S.n;$('#ptot').textContent='/ '+(S.n||'–');
  $('#zval').textContent=Math.round(S.zoom*100)+' %';
  $('#prev').disabled=S.cur<=1;$('#next').disabled=S.cur>=S.n;
 }
 function go(p){if(!S.doc)return;p=Math.max(1,Math.min(S.n,p|0||1));if(p!==S.cur){S.cur=p;render().then(renderList)}else updateNav()}
+/* ---------- Seitenübersicht: Miniaturen, nur sichtbare werden gezeichnet ---------- */
+let thIO=null,thQ=[],thBusy=false,thTok=0;
+function buildThumbs(){
+ const T=$('#thumbs');T.innerHTML='';thQ=[];thTok++;if(thIO)thIO.disconnect();
+ if(!S.doc)return;
+ thIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&!e.target._done){e.target._done=true;thQ.push(+e.target.dataset.p);thIO.unobserve(e.target)}thRun()},{root:T,rootMargin:'300px'});
+ for(let i=1;i<=S.n;i++){const b=document.createElement('button');b.className='th';b.dataset.p=i;b.title='Seite '+i;
+  const ph=document.createElement('div');ph.className='ph';ph.style.aspectRatio='0.707';b.appendChild(ph);
+  const l=document.createElement('span');l.textContent=i;b.appendChild(l);T.appendChild(b);thIO.observe(b)}
+ markThumb();
+}
+async function thRun(){
+ if(thBusy)return;thBusy=true;const tok=thTok;
+ while(thQ.length&&tok===thTok){const i=thQ.shift();const b=$('#thumbs').querySelector('.th[data-p="'+i+'"]');if(!b)continue;
+  try{const page=await S.doc.getPage(i);if(tok!==thTok)break;const v1=page.getViewport({scale:1}),sc=200/v1.width,vp=page.getViewport({scale:sc});
+   const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+   await page.render({canvasContext:x,viewport:vp}).promise;if(tok!==thTok)break;b.replaceChild(c,b.firstChild)}catch(_){}}
+ thBusy=false;if(thQ.length&&tok===thTok)thRun();
+}
+function markThumb(){const T=$('#thumbs');let on=null;T.querySelectorAll('.th').forEach(b=>{const a=+b.dataset.p===S.cur;b.classList.toggle('on',a);if(a){on=b;b.setAttribute('aria-current','page')}else b.removeAttribute('aria-current')});
+ if(on){const r=on.getBoundingClientRect(),R=T.getBoundingClientRect();if(r.top<R.top||r.bottom>R.bottom||r.left<R.left||r.right>R.right)on.scrollIntoView({block:'nearest',inline:'nearest'})}}
+$('#thumbs').addEventListener('click',e=>{const b=e.target.closest('.th');if(b)go(+b.dataset.p)});
 
 /* ---------- Liste ---------- */
 function renderList(){

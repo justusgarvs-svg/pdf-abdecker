@@ -41,12 +41,12 @@ html.app .bar{padding-top:calc(40px + max(env(safe-area-inset-top),24px))}
 button,input,select{font:inherit;color:inherit}
 b,strong{font-weight:500}
 /* Kopfleiste */
-.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:calc(10px + env(safe-area-inset-top)) calc(22px + env(safe-area-inset-right)) 10px calc(22px + env(safe-area-inset-left));background:var(--esp);color:var(--cream);border-bottom:1px solid rgba(236,230,218,.12)}
-.brand{font:400 19px/1 var(--serif);letter-spacing:.16em;text-transform:uppercase;margin-right:18px;display:grid;gap:1px}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:calc(10px + env(safe-area-inset-top)) calc(22px + env(safe-area-inset-right)) 10px calc(22px + env(safe-area-inset-left));background:var(--esp);color:var(--cream);border-bottom:1px solid rgba(236,230,218,.12)}
+.brand{font:400 19px/1 var(--serif);letter-spacing:.16em;text-transform:uppercase;margin-right:8px;display:grid;gap:1px}
 .brand i{font-style:normal;font-size:13px;letter-spacing:.34em;color:var(--creamMute)}
 .grp{display:flex;align-items:center;gap:4px}
-.btn,.grp button{min-height:38px;padding:0 14px;border:1px solid var(--line);background:transparent;border-radius:1px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;
- font:400 11.5px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase}
+.btn,.grp button{min-height:38px;padding:0 11px;border:1px solid var(--line);background:transparent;border-radius:1px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;
+ font:400 11.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase}
 .bar .btn,.bar .grp button{border-color:rgba(236,230,218,.32);color:var(--cream)}
 .bar .btn:hover,.bar .grp button:hover{border-color:var(--cream);background:rgba(236,230,218,.06)}
 .btn.primary{background:var(--esp);border-color:var(--esp);color:var(--cream)}
@@ -55,10 +55,11 @@ b,strong{font-weight:500}
 .btn:hover{border-color:var(--ink)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 button:focus-visible,input:focus-visible,select:focus-visible,label.btn:focus-within{outline:1px solid var(--acc);outline-offset:3px}
-#pnum{width:56px;min-height:38px;border:1px solid rgba(236,230,218,.32);border-radius:1px;background:transparent;color:var(--cream);text-align:right;padding:0 8px;font-variant-numeric:tabular-nums}
+#pnum{width:48px;min-height:38px;border:1px solid rgba(236,230,218,.32);border-radius:1px;background:transparent;color:var(--cream);text-align:right;padding:0 8px;font-variant-numeric:tabular-nums}
 #ptot{color:var(--creamMute);font-size:13px;letter-spacing:.06em}
-#zval{min-width:52px;text-align:right;font-variant-numeric:tabular-nums;font-size:13px;color:var(--creamMute)}
+#zval{min-width:44px;text-align:right;font-variant-numeric:tabular-nums;font-size:13px;color:var(--creamMute)}
 .sp{flex:1}
+.docname{min-width:60px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:400 italic 19px/1.2 var(--serif);letter-spacing:.03em;color:var(--cream)}
 main{flex:1;display:grid;grid-template-columns:92px minmax(0,1fr) 330px;min-height:0}
 /* Werkzeuge: Olivband */
 .tools{display:flex;flex-direction:column;gap:0;padding:8px 0;background:var(--oli);color:var(--cream);overflow-y:auto}
@@ -145,10 +146,11 @@ input[type=color]{width:44px;height:38px;padding:3px;border:1px solid var(--line
  </div>
  <div class="grp" aria-label="Zoom">
   <button id="zout" title="Verkleinern">−</button><span id="zval">–</span><button id="zin" title="Vergrößern">+</button>
+  <button id="zpage" title="Ganze Seite anzeigen">Seite</button>
   <button id="zfit" title="An Fensterbreite anpassen">Breite</button>
  </div>
  <div class="grp"><button id="undo" title="Rückgängig (Strg/⌘+Z)">↶ Rückgängig</button></div>
- <span class="sp"></span>
+ <span class="sp docname" id="docname" title=""></span>
  <button class="btn primary" id="saveTop" disabled>PDF speichern</button>
 </header>
 <main>
@@ -176,11 +178,13 @@ input[type=color]{width:44px;height:38px;padding:3px;border:1px solid var(--line
   <label class="chk"><input type="checkbox" id="auto" checked><span>Farbe wie Dokumenthintergrund – automatisch am Formrand abnehmen, <b>auf jeder Seite einzeln</b></span></label>
   <div class="scope" id="newScope"><span class="lab">Neue Formen gelten für</span>
    <label><input type="radio" name="ns" value="page">nur diese Seite</label>
+   <label><input type="radio" name="ns" value="from">ab dieser Seite</label>
    <label><input type="radio" name="ns" value="all" checked>alle Seiten</label>
    <label><input type="radio" name="ns" value="range">Seiten <input class="num" id="nsF" type="number" min="1" value="1" inputmode="numeric" aria-label="von Seite"> bis <input class="num" id="nsT" type="number" min="1" value="1" inputmode="numeric" aria-label="bis Seite"></label>
   </div>
+  <label class="chk"><input type="checkbox" id="sticky" checked><span><b>Dauerauswahl</b> – Werkzeug bleibt nach dem Zeichnen aktiv (beliebig viele Formen hintereinander)</span></label>
   <label class="chk"><input type="checkbox" id="outl" checked><span>Umrisse am Bildschirm anzeigen (nicht im PDF)</span></label>
-  <label class="chk"><input type="checkbox" id="penMode"><span><b>Stift-Modus</b> – Apple Pencil zeichnet, Finger blättert. Schaltet sich beim ersten Stift-Strich selbst ein.</span></label>
+  <label class="chk"><input type="checkbox" id="penMode"><span><b>Stift-Modus</b> (iPad) – Stift zeichnet immer (bei Auswahl/Blättern ein Rechteck, auf einer Form verschiebt er sie), Finger verschiebt und zoomt immer.</span></label>
   <p class="note">Zoomen: mit zwei Fingern auf- und zuziehen, am Rechner Strg/⌘ + Mausrad oder Trackpad. Maus: links zeichnen, Rad scrollen, mittlere Taste gedrückt halten zum Verschieben.</p>
 
   <h3>Formen</h3>
@@ -201,7 +205,7 @@ input[type=color]{width:44px;height:38px;padding:3px;border:1px solid var(--line
   </div>
   <button class="btn primary" id="save" disabled>PDF speichern</button>
   <p class="note">Gespeichert wird eine neue Datei „…_bearbeitet.pdf“; das Original bleibt unverändert.</p>
-  <p class="note" id="ver">Version 1.7 · 28.11.2026</p>
+  <p class="note" id="ver">Version 1.8 · 03.12.2026</p>
  </aside>
 </main>
 <div id="toast" role="status"></div>
@@ -395,7 +399,7 @@ pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([wkCode],{ty
 let mainThread=false;
 function useMainThread(){if(mainThread)return;mainThread=true;const s=document.createElement('script');s.textContent=wkCode;document.head.appendChild(s)}
 
-const S={bytes:null,name:'dokument.pdf',doc:null,n:0,cur:1,zoom:1,fit:true,shapes:[],sel:null,tool:'rect',prevTool:'rect',undo:[],color:'#ffffff',uid:1};
+const S={bytes:null,name:'dokument.pdf',doc:null,n:0,cur:1,zoom:1,fit:'page',shapes:[],sel:null,tool:'rect',prevTool:'rect',undo:[],color:'#ffffff',uid:1};
 const pc=$('#pc'),oc=$('#oc'),pctx=pc.getContext('2d',{willReadFrequently:true}),octx=oc.getContext('2d');
 let vpW=0,vpH=0,dpr=1,task=null,rtok=0,D=null;
 const NAMES={rect:'Rechteck',ellipse:'Oval',circle:'Kreis',free:'Freiform'};
@@ -440,7 +444,8 @@ async function openFile(f){
   try{doc=await pdfjsLib.getDocument({data:S.bytes.slice()}).promise}
   catch(e){if(e&&e.name==='PasswordException')throw e;useMainThread();doc=await pdfjsLib.getDocument({data:S.bytes.slice()}).promise}
   if(S.doc)S.doc.destroy();
-  Object.assign(S,{doc,n:doc.numPages,cur:1,name:f.name,shapes:[],sel:null,undo:[],fit:true});
+  Object.assign(S,{doc,n:doc.numPages,cur:1,name:f.name,shapes:[],sel:null,undo:[],fit:'page'});
+  $('#docname').textContent=f.name;$('#docname').title=f.name;
   $('#nsF').value=1;$('#nsT').value=doc.numPages;$('#nsF').max=$('#nsT').max=doc.numPages;
   $('#empty').style.display='none';$('#wrap').style.display='block';$('#save').disabled=false;$('#saveTop').disabled=false;
   document.title=f.name+' – PDF-Abdecker';
@@ -456,7 +461,8 @@ async function render(){
  if(task){try{task.cancel()}catch(_){}}
  const page=await S.doc.getPage(S.cur);if(tok!==rtok)return;
  const base=page.getViewport({scale:1});
- if(S.fit){const st=$('#stage');S.zoom=Math.max(.2,Math.min(4,(st.clientWidth-50)/base.width))}
+ if(S.fit){const st=$('#stage'),fw=(st.clientWidth-60)/base.width,fh=(st.clientHeight-60)/base.height;
+  S.zoom=Math.max(.2,Math.min(4,S.fit==='page'?Math.min(fw,fh):fw))}
  const vp=page.getViewport({scale:S.zoom});vpW=vp.width;vpH=vp.height;
  dpr=Math.min(window.devicePixelRatio||1,Math.sqrt(12e6/(vpW*vpH))); /* iPad: Bildgröße begrenzen */
  for(const c of [pc,oc]){c.width=Math.round(vpW*dpr);c.height=Math.round(vpH*dpr);c.style.width=vpW+'px';c.style.height=vpH+'px'}
@@ -467,9 +473,9 @@ async function render(){
  for(const s of S.shapes)if(s.auto&&vis(s))s._c=ringColor(pc,s);
  updateNav();drawOverlay();
 }
-const onP=(s,i)=>s.scope==='all'||(s.scope==='page'&&s.page===i)||(s.scope==='range'&&i>=s.from&&i<=s.to);
+const onP=(s,i)=>s.scope==='all'||(s.scope==='page'&&s.page===i)||(s.scope==='from'&&i>=s.from)||(s.scope==='range'&&i>=s.from&&i<=s.to);
 const vis=s=>onP(s,S.cur);
-const scopeTxt=s=>s.scope==='all'?'alle Seiten':s.scope==='page'?'nur S. '+s.page:'S. '+s.from+'–'+s.to;
+const scopeTxt=s=>s.scope==='all'?'alle Seiten':s.scope==='page'?'nur S. '+s.page:s.scope==='from'?'ab S. '+s.from:'S. '+s.from+'–'+s.to;
 function readRange(f,t){const a=parseInt(f,10),b=parseInt(t,10);
  if(!(a>=1&&b>=a&&b<=S.n)){toast('Ungültiger Seitenbereich '+(isNaN(a)?'?':a)+'–'+(isNaN(b)?'?':b)+' – erlaubt: 1 ≤ von ≤ bis ≤ '+S.n,4500);return null}return [a,b]}
 const fillOf=s=>s.auto&&s._c?s._c:s.color;
@@ -492,7 +498,7 @@ function drawOverlay(){
   const hx=(s.x+s.w)*vpW,hy=(s.y+s.h)*vpH;octx.fillStyle='#a37a3f';octx.fillRect(hx-6,hy-6,12,12);octx.fillStyle='#fff';octx.fillRect(hx-3,hy-3,6,6);
  }
  if(D&&D.mode==='new'){const r=D.box;octx.setLineDash([]);octx.lineWidth=1.5;octx.strokeStyle='#a37a3f';octx.fillStyle='rgba(163,122,63,.15)';
-  octx.beginPath();if(S.tool==='rect')octx.rect(r.x,r.y,r.w,r.h);else octx.ellipse(r.x+r.w/2,r.y+r.h/2,r.w/2,r.h/2,0,0,Math.PI*2);octx.fill();octx.stroke()}
+  octx.beginPath();if(D.t==='rect')octx.rect(r.x,r.y,r.w,r.h);else octx.ellipse(r.x+r.w/2,r.y+r.h/2,r.w/2,r.h/2,0,0,Math.PI*2);octx.fill();octx.stroke()}
  if(D&&D.mode==='free'){octx.setLineDash([]);octx.lineWidth=1.5;octx.strokeStyle='#a37a3f';octx.fillStyle='rgba(163,122,63,.15)';octx.beginPath();
   D.pts.forEach((p,i)=>i?octx.lineTo(p[0],p[1]):octx.moveTo(p[0],p[1]));octx.closePath();octx.fill();octx.stroke()}
 }
@@ -511,7 +517,7 @@ function renderList(){
   <div class="top"><b>${NAMES[s.type]} ${i+1}</b><small>${scopeTxt(s)}</small>
   <input type="color" data-k="color" value="${s.color}" title="Farbe fest einstellen" aria-label="Farbe">
   <button class="del" data-k="del" title="Löschen" aria-label="Löschen">×</button></div>
-  <div class="opts"><select data-k="scope" aria-label="Gilt für">${[['page','nur diese Seite'],['all','alle Seiten'],['range','Seiten von–bis']].map(o=>`<option value="${o[0]}" ${s.scope===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
+  <div class="opts"><select data-k="scope" aria-label="Gilt für">${[['page','nur diese Seite'],['from','ab dieser Seite'],['all','alle Seiten'],['range','Seiten von–bis']].map(o=>`<option value="${o[0]}" ${s.scope===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
   <span class="rng" ${s.scope==='range'?'':'hidden'}><input class="num" data-k="from" type="number" min="1" inputmode="numeric" value="${s.scope==='range'?s.from:S.cur}"> bis <input class="num" data-k="to" type="number" min="1" inputmode="numeric" value="${s.scope==='range'?s.to:S.n}"><button data-k="rok">OK</button></span>
   <label><input type="checkbox" data-k="auto" ${s.auto?'checked':''}>Farbe auto</label></div></li>`).join('');
 }
@@ -533,7 +539,7 @@ $('#list').addEventListener('change',e=>{const k=e.target.dataset.k;
  if(k==='color'){renderList();return}
  if(k==='scope'){const s=S.shapes.find(x=>x.id==e.target.closest('li').dataset.id);if(!s)return;const v=e.target.value;
   if(v==='range'){e.target.closest('li').querySelector('.rng').hidden=false;return}
-  snap();s.scope=v;if(v==='page')s.page=S.cur;refresh()}});
+  snap();s.scope=v;if(v==='page')s.page=S.cur;if(v==='from'){s.from=S.cur;s.to=S.n}refresh()}});
 $('#list').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.dataset.k==='from'||e.target.dataset.k==='to')){e.preventDefault();e.target.closest('li').querySelector('[data-k=rok]').click()}});
 function refresh(){drawOverlay();renderList()}
 function snap(){S.undo.push(JSON.stringify(S.shapes.map(({_c,...r})=>r)));if(S.undo.length>200)S.undo.shift()}
@@ -543,7 +549,7 @@ function undo(){if(!S.undo.length){toast('Nichts rückgängig zu machen.');retur
 /* ---------- Werkzeuge & Maus ---------- */
 function setTool(t){if(t==='pip'&&S.tool!=='pip')S.prevTool=S.tool;S.tool=t;
  document.querySelectorAll('#tools button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t));
- oc.className=t==='select'?'sel':t==='pip'?'pip':t==='pan'?'pan':''}
+ oc.className=t==='select'?'sel':t==='pip'?'pip':t==='pan'?($('#penMode').checked?'sel':'pan'):''}
 $('#tools').addEventListener('click',e=>{const b=e.target.closest('button[data-tool]');if(b)setTool(b.dataset.tool)});
 const pos=e=>{const r=oc.getBoundingClientRect();return [Math.max(0,Math.min(vpW,e.clientX-r.left)),Math.max(0,Math.min(vpH,e.clientY-r.top))]};
 function hit(x,y){
@@ -592,6 +598,14 @@ oc.addEventListener('pointerdown',e=>{
  const p=pos(e);
  if(S.tool==='pip'){const d=pctx.getImageData(Math.min(pc.width-1,Math.floor(p[0]*dpr)),Math.min(pc.height-1,Math.floor(p[1]*dpr)),1,1).data;const c=toHex(d[0],d[1],d[2]);
   setColor(c);if(S.sel){snap();S.sel.color=c;S.sel.auto=false}$('#auto').checked=false;toast('Farbe übernommen: '+c.toUpperCase());setTool(S.prevTool==='pip'?'select':S.prevTool);refresh();return}
+ const penDraw=e.pointerType==='pen'&&$('#penMode').checked;
+ if(penDraw&&(S.tool==='pan'||S.tool==='select')){
+  /* Stift in Auswahl/Blättern: auf einer Form = verschieben/Größe, sonst Rechteck zeichnen */
+  const s=S.sel;
+  if(S.tool==='select'&&s&&vis(s)&&Math.abs(p[0]-(s.x+s.w)*vpW)<12&&Math.abs(p[1]-(s.y+s.h)*vpH)<12){snap();D={mode:'resize',s,o:JSON.parse(JSON.stringify(s)),a:p};return}
+  const h=S.tool==='select'?hit(p[0],p[1]):null;
+  if(h){S.sel=h;snap();D={mode:'move',s:h,o:JSON.parse(JSON.stringify(h)),a:p,moved:false};refresh();return}
+  D={mode:'new',t:'rect',keep:S.tool,a:p,box:{x:p[0],y:p[1],w:0,h:0}};return}
  if(S.tool==='select'){
   const s=S.sel;
   if(s&&vis(s)&&Math.abs(p[0]-(s.x+s.w)*vpW)<9&&Math.abs(p[1]-(s.y+s.h)*vpH)<9){snap();D={mode:'resize',s,o:JSON.parse(JSON.stringify(s)),a:p};return}
@@ -599,7 +613,7 @@ oc.addEventListener('pointerdown',e=>{
   if(h){snap();D={mode:'move',s:h,o:JSON.parse(JSON.stringify(h)),a:p,moved:false}}
   refresh();return}
  if(S.tool==='free'){D={mode:'free',pts:[p]};return}
- D={mode:'new',a:p,box:{x:p[0],y:p[1],w:0,h:0}};
+ D={mode:'new',t:S.tool,a:p,box:{x:p[0],y:p[1],w:0,h:0}};
 });
 oc.addEventListener('pointermove',e=>{
  if(TP.has(e.pointerId))TP.set(e.pointerId,[e.clientX,e.clientY]);
@@ -608,7 +622,7 @@ oc.addEventListener('pointermove',e=>{
  if(D.mode==='pan'){const st=$('#stage');st.scrollLeft=D.sl-(e.clientX-D.x);st.scrollTop=D.st-(e.clientY-D.y);return}
  if(D.mode==='free'){const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];for(const ev of (evs.length?evs:[e])){const q=pos(ev),l=D.pts[D.pts.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])>=1.5)D.pts.push(q)}drawOverlay();return}
  const p=pos(e);
- if(D.mode==='new'){D.box=box(D.a,p,S.tool==='circle'||e.shiftKey)}
+ if(D.mode==='new'){D.box=box(D.a,p,D.t==='circle'||e.shiftKey)}
  else if(D.mode==='free'){const l=D.pts[D.pts.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>=2)D.pts.push(p)}
  else if(D.mode==='move'){const dx=(p[0]-D.a[0])/vpW,dy=(p[1]-D.a[1])/vpH,s=D.s,o=D.o;D.moved=true;
   s.x=o.x+dx;s.y=o.y+dy;if(s.pts)s.pts=o.pts.map(q=>[q[0]+dx,q[1]+dy])}
@@ -623,7 +637,7 @@ function finish(e){
  if(e&&curPid!==null&&e.pointerId!==curPid)return;curPid=null;
  if(!D)return;const d=D;D=null;
  if(d.mode==='pan')return;
- if(d.mode==='new'){const b=d.box;if(b.w>=4&&b.h>=4)addShape({type:S.tool,x:b.x/vpW,y:b.y/vpH,w:b.w/vpW,h:b.h/vpH})}
+ if(d.mode==='new'){const b=d.box;if(b.w>=4&&b.h>=4){addShape({type:d.t,x:b.x/vpW,y:b.y/vpH,w:b.w/vpW,h:b.h/vpH});if(d.keep)setTool(d.keep)}}
  else if(d.mode==='free'){if(d.pts.length>=3){const xs=d.pts.map(q=>q[0]),ys=d.pts.map(q=>q[1]);const x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y;
   if(w>=4&&h>=4)addShape({type:'free',x:x/vpW,y:y/vpH,w:w/vpW,h:h/vpH,pts:d.pts.map(q=>[q[0]/vpW,q[1]/vpH])})}}
  else if(d.mode==='move'||d.mode==='resize'){if(d.mode==='move'&&!d.moved)S.undo.pop();if(d.s.auto)d.s._c=ringColor(pc,d.s)}
@@ -633,9 +647,10 @@ oc.addEventListener('pointerup',finish);oc.addEventListener('pointercancel',fini
 function addShape(s){
  const sc=document.querySelector('input[name=ns]:checked').value;let r=[1,1];
  if(sc==='range'){r=readRange($('#nsF').value,$('#nsT').value);if(!r)return}
+ if(sc==='from')r=[S.cur,S.n];
  snap();s.id=S.uid++;s.page=S.cur;s.scope=sc;s.from=r[0];s.to=r[1];s.auto=$('#auto').checked;
  s.color=s.auto?ringColor(pc,s):S.color;s._c=s.color;
- S.shapes.push(s);S.sel=s;setTool('select');
+ S.shapes.push(s);S.sel=s;if(!$('#sticky').checked)setTool('select');
  if(!vis(s))toast('Form gilt für '+scopeTxt(s)+' – auf dieser Seite nicht sichtbar.',4000);
 }
 
@@ -738,7 +753,8 @@ $('#prev').onclick=()=>go(S.cur-1);$('#next').onclick=()=>go(S.cur+1);
 $('#pnum').addEventListener('change',e=>go(+e.target.value));
 $('#zin').onclick=()=>{S.fit=false;S.zoom=Math.min(4,S.zoom*1.25);render()};
 $('#zout').onclick=()=>{S.fit=false;S.zoom=Math.max(.2,S.zoom/1.25);render()};
-$('#zfit').onclick=()=>{S.fit=true;render()};
+$('#zfit').onclick=()=>{S.fit='width';render()};
+$('#zpage').onclick=()=>{S.fit='page';render()};
 $('#undo').onclick=undo;
 $('#saveTop').onclick=()=>$('#save').click();
 $('#col').addEventListener('input',e=>{setColor(e.target.value);$('#auto').checked=false});
@@ -756,6 +772,9 @@ window.addEventListener('keydown',e=>{
  if(e.key==='ArrowRight'||e.key==='PageDown'){go(S.cur+1);return}
  const m={h:'pan',v:'select',r:'rect',k:'circle',o:'ellipse',f:'free',i:'pip'}[e.key.toLowerCase()];if(m)setTool(m);
 });
+const isIPad=/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(isIPad)$('#penMode').checked=true;
+$('#penMode').addEventListener('change',()=>setTool(S.tool));
 setTool('rect');renderList();updateNav();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 window.__S=S;
